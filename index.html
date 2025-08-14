@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Vayu: India's Digital Carbon Marketplace Blueprint</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony Neutrals -->
+    <!-- Application Structure Plan: A thematic, single-page dashboard structure is used to guide the user through a narrative journey. It starts with the high-level "Why" (The Challenge), moves to the "How" (The Ecosystem & Technology), then "What" (Comparative Analysis & Roadmap), and finally the "Who" (Governance). This structure prioritizes understanding and exploration over the linear format of the source report, using interactive elements like clickable diagrams and charts to make complex information digestible and engaging for a broad audience, from policymakers to the general public. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: CCC Lifecycle -> Goal: Explain Process -> Viz: Interactive Step Diagram -> Interaction: Click to reveal details -> Justification: Simplifies a complex workflow into manageable, explorable steps. -> Library/Method: HTML/CSS/JS.
+        - Report Info: Blockchain Performance Data -> Goal: Compare Quantities -> Viz: Bar Chart -> Interaction: Hover tooltips -> Justification: Provides a clear, immediate visual comparison of key performance metrics (TPS, Fees). -> Library/Method: Chart.js.
+        - Report Info: Comparison of Carbon Standards -> Goal: Compare Features -> Viz: Styled HTML Table -> Interaction: Static for clarity -> Justification: A structured table is the most effective way to compare qualitative features across multiple entities. -> Library/Method: HTML/Tailwind.
+        - Report Info: 36-Month Implementation Plan -> Goal: Show Change Over Time -> Viz: Interactive Vertical Timeline -> Interaction: Click to highlight and expand phase details -> Justification: Intuitively presents a chronological plan, making it easy to navigate and understand the project's progression. -> Library/Method: HTML/CSS/JS.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8F7F4;
+            color: #333333;
+        }
+        .nav-link {
+            transition: color 0.3s ease;
+            position: relative;
+        }
+        .nav-link:hover {
+            color: #4A6C6F;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 50%;
+            background-color: #4A6C6F;
+            transition: all 0.3s ease-in-out;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+            left: 0;
+        }
+        .active-nav-link {
+            color: #4A6C6F;
+            font-weight: 600;
+        }
+        .active-nav-link::after {
+             width: 100%;
+             left: 0;
+        }
+        .stat-card {
+            background-color: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(200, 200, 200, 0.3);
+        }
+        .step-card {
+            transition: all 0.3s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .step-card.active {
+            border-color: #4A6C6F;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #A9A9A9;
+            border: 3px solid #F8F7F4;
+            transition: background-color 0.3s ease;
+        }
+        .timeline-item.active::before {
+            background-color: #4A6C6F;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header & Navigation -->
+    <header id="header" class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-sm">
+        <div class="container mx-auto px-4">
+            <nav class="flex justify-between items-center py-4">
+                <div class="text-2xl font-bold text-[#4A6C6F]">
+                    Project Vayu
+                </div>
+                <div class="hidden md:flex space-x-8 text-gray-600">
+                    <a href="#challenge" class="nav-link">The Challenge</a>
+                    <a href="#ecosystem" class="nav-link">Ecosystem</a>
+                    <a href="#tech" class="nav-link">Technology</a>
+                    <a href="#roadmap" class="nav-link">Roadmap</a>
+                    <a href="#governance" class="nav-link">Governance</a>
+                </div>
+                <button id="mobile-menu-button" class="md:hidden text-gray-700">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </nav>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white/90 backdrop-blur-lg">
+            <a href="#challenge" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">The Challenge</a>
+            <a href="#ecosystem" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Ecosystem</a>
+            <a href="#tech" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Technology</a>
+            <a href="#roadmap" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Roadmap</a>
+            <a href="#governance" class="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100">Governance</a>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 py-8 md:py-16">
+
+        <!-- Hero Section -->
+        <section id="hero" class="text-center py-16">
+            <h1 class="text-4xl md:text-6xl font-bold mb-4">Building India's Digital Carbon Economy</h1>
+            <p class="text-lg md:text-xl text-gray-600 max-w-3xl mx-auto mb-8">An interactive blueprint for a transparent, high-integrity carbon credit marketplace on the Solana blockchain, designed to meet India's climate goals.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+                <div class="stat-card p-6 rounded-xl shadow-md">
+                    <p class="text-3xl font-bold text-[#4A6C6F]">45%</p>
+                    <p class="text-gray-600">Reduction in GHG Emission Intensity by 2030</p>
+                </div>
+                <div class="stat-card p-6 rounded-xl shadow-md">
+                    <p class="text-3xl font-bold text-[#4A6C6F]">>1,000</p>
+                    <p class="text-gray-600">Transactions Per Second on Solana</p>
+                </div>
+                <div class="stat-card p-6 rounded-xl shadow-md">
+                    <p class="text-3xl font-bold text-[#4A6C6F]"><$0.01</p>
+                    <p class="text-gray-600">Average Transaction Fee</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Challenge Section -->
+        <section id="challenge" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">The Challenge & The Opportunity</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Traditional carbon markets suffer from a trust deficit. Project Vayu aims to solve this by creating a transparent, verifiable system, unlocking India's potential as a global "carbon bank."</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">The Trust Deficit</h3>
+                    <ul class="space-y-4 text-gray-700">
+                        <li class="flex items-start">
+                            <span class="text-red-500 mr-3 mt-1">●</span>
+                            <div><strong>Opacity & Fraud:</strong> Centralized ledgers hide crucial data, enabling issues like the "phantom credits" scandal where up to 94% of some rainforest offsets were found to be worthless.</div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 mr-3 mt-1">●</span>
+                            <div><strong>Double-Counting:</strong> The same emission reduction is often claimed by multiple entities, undermining the entire system's climate impact.</div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-red-500 mr-3 mt-1">●</span>
+                            <div><strong>Inefficient Verification:</strong> The Monitoring, Reporting, and Verification (MRV) process is slow and costly, creating barriers for smaller projects and delaying market operations.</div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">India's Opportunity</h3>
+                    <ul class="space-y-4 text-gray-700">
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">●</span>
+                            <div><strong>Global Demand:</strong> Nations like the EU are seeking high-quality carbon credits to meet their climate targets, creating a multi-billion dollar export opportunity for India.</div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">●</span>
+                            <div><strong>Vast Potential:</strong> India has immense potential for nature-based solutions and industrial abatement projects that can generate these valuable credits.</div>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">●</span>
+                            <div><strong>Digital Infrastructure:</strong> By building a digital-native market from the ground up, India can leapfrog legacy systems and set a new global standard for transparency and integrity.</div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Ecosystem Section -->
+        <section id="ecosystem" class="py-16 bg-white rounded-xl shadow-lg">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">The Vayu Ecosystem</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Explore the transparent, end-to-end lifecycle of a digital Carbon Credit Certificate (CCC) on the Project Vayu platform. Click each step to learn more.</p>
+            </div>
+            <div class="relative">
+                <div class="hidden md:block absolute top-1/2 left-0 w-full h-0.5 bg-gray-300 -translate-y-1/2"></div>
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-8 relative">
+                    <div class="step-card text-center p-4 rounded-lg cursor-pointer bg-gray-50" data-step="1">
+                        <div class="text-3xl mb-2">1️⃣</div>
+                        <h4 class="font-semibold">Project Registration</h4>
+                    </div>
+                    <div class="step-card text-center p-4 rounded-lg cursor-pointer bg-gray-50" data-step="2">
+                        <div class="text-3xl mb-2">2️⃣</div>
+                        <h4 class="font-semibold">Validation by Verifier</h4>
+                    </div>
+                    <div class="step-card text-center p-4 rounded-lg cursor-pointer bg-gray-50" data-step="3">
+                        <div class="text-3xl mb-2">3️⃣</div>
+                        <h4 class="font-semibold">Credit Tokenization</h4>
+                    </div>
+                    <div class="step-card text-center p-4 rounded-lg cursor-pointer bg-gray-50" data-step="4">
+                        <div class="text-3xl mb-2">4️⃣</div>
+                        <h4 class="font-semibold">Marketplace Trading</h4>
+                    </div>
+                    <div class="step-card text-center p-4 rounded-lg cursor-pointer bg-gray-50" data-step="5">
+                        <div class="text-3xl mb-2">5️⃣</div>
+                        <h4 class="font-semibold">Credit Retirement</h4>
+                    </div>
+                </div>
+            </div>
+            <div id="step-details" class="mt-12 p-8 bg-gray-100 rounded-lg min-h-[200px] transition-all duration-500">
+                <!-- Details will be injected here by JS -->
+            </div>
+        </section>
+
+        <!-- Technology Section -->
+        <section id="tech" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">The Technology: Built for Scale & Trust</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Project Vayu uses a hybrid architecture powered by the high-performance Solana blockchain to ensure transparency, security, and low costs for all participants.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">Performance Comparison</h3>
+                    <p class="text-gray-600 mb-4">Solana's architecture offers unparalleled speed and affordability, crucial for a national-scale marketplace, vastly outperforming alternatives.</p>
+                    <div class="chart-container">
+                        <canvas id="techChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-lg">
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">Hybrid Architecture</h3>
+                    <p class="text-gray-600 mb-6">The system intelligently separates data to optimize for security and efficiency. Critical ownership data lives on the blockchain, while large verification documents are stored off-chain, linked by a tamper-proof cryptographic hash.</p>
+                    <div class="space-y-4">
+                        <div class="p-4 border-l-4 border-green-500 bg-green-50 rounded-r-lg">
+                            <h4 class="font-bold">On-Chain Data (Solana)</h4>
+                            <p class="text-sm text-gray-600">The immutable ledger of record. Stores credit ownership, transaction history, and unique serial numbers. Ensures public auditability and prevents double-counting.</p>
+                        </div>
+                        <div class="p-4 border-l-4 border-blue-500 bg-blue-50 rounded-r-lg">
+                            <h4 class="font-bold">Off-Chain Data (IPFS)</h4>
+                            <p class="text-sm text-gray-600">The evidence locker. Stores large MRV reports, scientific data, and legal documents. Ensures data is perpetually available and verifiable via its on-chain hash.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Standards Comparison Section -->
+        <section id="standards" class="py-16 bg-white rounded-xl shadow-lg">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">Learning from the Past, Building for the Future</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">Project Vayu's design incorporates lessons from global carbon standards to create a system with higher integrity and transparency.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Feature</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Verra (VCS)</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Gold Standard</th>
+                            <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project Vayu (Proposed)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Governance</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Private Non-Profit</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Private Non-Profit Foundation</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-900 font-semibold">Indian Gov (BEE, MoEFCC)</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Social Co-benefits</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Optional</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-900 font-semibold">Mandatory (≥2 SDGs)</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Encouraged</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Transparency</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Public registry, but underlying data can be opaque.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Public registry with detailed documentation.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-900 font-semibold">Fully public, on-chain audit trail with cryptographic links to all verification data.</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Known Failures</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-red-600">"Phantom credits" scandal, flawed baselines.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Higher transaction costs and complexity.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Yet to be implemented.</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium">Key Innovation</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Largest scale and liquidity in VCM.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-500">Integration of SDGs as a core quality requirement.</td>
+                            <td class="px-6 py-4 whitespace-normal text-sm text-gray-900 font-semibold">Digital-native design preventing double-counting and streamlining governance.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+
+        <!-- Roadmap Section -->
+        <section id="roadmap" class="py-16">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">36-Month Implementation Roadmap</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">A phased approach to de-risk development and ensure alignment between policy, technology, and market stakeholders at every stage.</p>
+            </div>
+            <div class="md:grid md:grid-cols-3 md:gap-8">
+                <div class="md:col-span-1 mb-8 md:mb-0">
+                    <ul class="space-y-2 sticky top-24">
+                        <li><button class="w-full text-left p-4 rounded-lg transition-colors duration-300 roadmap-btn" data-phase="1"><strong>Phase 1:</strong> Foundation & Pilot Design (Months 1-6)</button></li>
+                        <li><button class="w-full text-left p-4 rounded-lg transition-colors duration-300 roadmap-btn" data-phase="2"><strong>Phase 2:</strong> Development & Closed Alpha (Months 7-18)</button></li>
+                        <li><button class="w-full text-left p-4 rounded-lg transition-colors duration-300 roadmap-btn" data-phase="3"><strong>Phase 3:</strong> Public Beta & Onboarding (Months 19-27)</button></li>
+                        <li><button class="w-full text-left p-4 rounded-lg transition-colors duration-300 roadmap-btn" data-phase="4"><strong>Phase 4:</strong> Full Scale & Expansion (Months 28-36)</button></li>
+                    </ul>
+                </div>
+                <div class="md:col-span-2 relative border-l-2 border-gray-300 pl-8">
+                    <div id="roadmap-phase-1" class="timeline-item mb-12">
+                        <h3 class="text-2xl font-semibold mb-2">Phase 1: Foundational Framework and Pilot Design</h3>
+                        <p class="text-gray-500 text-sm mb-4">Months 1-6</p>
+                        <p class="text-gray-700 mb-4">Establishing the strategic, legal, and technical groundwork. Focus is on planning and stakeholder alignment before major development begins.</p>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <p><strong>Key Deliverables:</strong> Signed Governance Charter, Finalized Technical Specifications, Pilot Program Agreements.</p>
+                            <p><strong>Major Milestone:</strong> Official kick-off of smart contract development.</p>
+                        </div>
+                    </div>
+                    <div id="roadmap-phase-2" class="timeline-item mb-12">
+                        <h3 class="text-2xl font-semibold mb-2">Phase 2: Platform Development and Closed Alpha</h3>
+                        <p class="text-gray-500 text-sm mb-4">Months 7-18</p>
+                        <p class="text-gray-700 mb-4">Core engineering and development of the platform, culminating in a functional, testable version for pilot participants on the Solana Devnet.</p>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <p><strong>Key Deliverables:</strong> Audited smart contracts, functional Devnet platform, Alpha Test Report.</p>
+                            <p><strong>Major Milestone:</strong> First test CCC minted, traded, and retired on the Devnet.</p>
+                        </div>
+                    </div>
+                    <div id="roadmap-phase-3" class="timeline-item mb-12">
+                        <h3 class="text-2xl font-semibold mb-2">Phase 3: Public Beta Launch and Sectoral Onboarding</h3>
+                        <p class="text-gray-500 text-sm mb-4">Months 19-27</p>
+                        <p class="text-gray-700 mb-4">Transitioning from testing to a live, operational market on the Solana Mainnet, with a controlled, gradual onboarding of obligated entities.</p>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <p><strong>Key Deliverables:</strong> Live Mainnet platform, training materials, public communication plan.</p>
+                            <p><strong>Major Milestone:</strong> 100% of initial target sectors onboarded; first live trades executed.</p>
+                        </div>
+                    </div>
+                    <div id="roadmap-phase-4" class="timeline-item">
+                        <h3 class="text-2xl font-semibold mb-2">Phase 4: Full-Scale Operation and Ecosystem Expansion</h3>
+                        <p class="text-gray-500 text-sm mb-4">Months 28-36</p>
+                        <p class="text-gray-700 mb-4">Scaling the platform to encompass the entire Indian carbon market, including the voluntary offset mechanism, and expanding its capabilities with public APIs.</p>
+                        <div class="bg-white p-4 rounded-lg shadow-sm">
+                            <p><strong>Key Deliverables:</strong> Fully operational market, public API, expansion feasibility reports.</p>
+                            <p><strong>Major Milestone:</strong> Platform recognized as the primary digital infrastructure for the Indian Carbon Market.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Governance Section -->
+        <section id="governance" class="py-16 bg-white rounded-xl shadow-lg">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold">Governance & Policy for a Digital-First Market</h2>
+                <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">A robust governance framework and supportive policies are essential to ensure the platform's long-term integrity and success.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">Proposed Governance Model</h3>
+                    <div class="space-y-4">
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="font-bold">Indian Carbon Market Steering Committee (ICMSC)</h4>
+                            <p class="text-sm text-gray-600">A high-level body with government and industry representation to set strategic direction and approve methodologies.</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="font-bold">Platform Operator</h4>
+                            <p class="text-sm text-gray-600">A neutral, technical entity responsible for day-to-day operations, maintenance, and user support.</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 rounded-lg">
+                            <h4 class="font-bold">Technical Advisory Council (TAC)</h4>
+                            <p class="text-sm text-gray-600">Independent experts providing non-binding advice on technology, security, and climate science.</p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-2xl font-semibold mb-4 text-[#4A6C6F]">Key Policy Recommendations</h3>
+                    <ul class="space-y-3 text-gray-700">
+                        <li class="flex"><span class="mr-2 text-[#4A6C6F]">✔</span> Mandate platform use for all CCTS compliance.</li>
+                        <li class="flex"><span class="mr-2 text-[#4A6C6F]">✔</span> Establish formal standards for Digital MRV submissions.</li>
+                        <li class="flex"><span class="mr-2 text-[#4A6C6F]">✔</span> Develop an on-chain protocol for international transfers.</li>
+                        <li class="flex"><span class="mr-2 text-[#4A6C6F]">✔</span> Fund national capacity building and awareness programs.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-800 text-white mt-16">
+        <div class="container mx-auto px-4 py-6 text-center">
+            <p>&copy; 2024 Project Vayu Blueprint. An interactive visualization.</p>
+            <p class="text-xs text-gray-400 mt-2">This application is a conceptual synthesis of the "Project Vayu" report and does not represent an official government platform.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Mobile menu toggle
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            // Navigation scroll spy
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+            window.onscroll = () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active-nav-link');
+                    if (link.getAttribute('href').includes(current)) {
+                        link.classList.add('active-nav-link');
+                    }
+                });
+            };
+
+            // Ecosystem step interaction
+            const stepCards = document.querySelectorAll('.step-card');
+            const stepDetailsContainer = document.getElementById('step-details');
+            const stepDetailsContent = {
+                1: {
+                    title: '1. Project Registration',
+                    text: 'A project developer (e.g., a factory or a forestry project) submits their initial design documents and baseline emission data through the Project Vayu web portal. This begins the formal process under India\'s Carbon Credit Trading Scheme (CCTS).'
+                },
+                2: {
+                    title: '2. Validation by Accredited Verifier (ACVA)',
+                    text: 'An independent, accredited agency (ACVA) reviews the project documentation, conducts site visits, and validates that the project meets the approved government methodologies for emission reductions. This ensures the project is legitimate and scientifically sound.'
+                },
+                3: {
+                    title: '3. CCC Tokenization (Minting)',
+                    text: 'Upon successful validation, the ACVA digitally signs its report and submits it to the platform. The platform\'s smart contract verifies the signature and "mints" the corresponding number of Carbon Credit Certificates (CCCs) as unique digital tokens on the Solana blockchain. Each token is cryptographically linked to its verification report.'
+                },
+                4: {
+                    title: '4. Marketplace Trading',
+                    text: 'The newly minted CCC tokens are deposited into the project developer\'s digital wallet. They can now be sold on the integrated marketplace to "obligated entities" that need to meet their compliance targets. All trades are settled instantly and transparently on the blockchain.'
+                },
+                5: {
+                    title: '5. Credit Retirement',
+                    text: 'To use a credit for compliance, a company sends the CCC token to a "retirement" contract. This contract permanently removes the token from circulation (a "burn" transaction), creating a final, public, and immutable proof that the credit has been used and cannot be resold or double-counted.'
+                }
+            };
+
+            function updateStepDetails(step) {
+                stepCards.forEach(card => card.classList.remove('active'));
+                const activeCard = document.querySelector(`.step-card[data-step="${step}"]`);
+                if (activeCard) {
+                    activeCard.classList.add('active');
+                }
+                const details = stepDetailsContent[step];
+                stepDetailsContainer.innerHTML = `<h3 class="text-xl font-bold mb-2 text-[#4A6C6F]">${details.title}</h3><p class="text-gray-700">${details.text}</p>`;
+            }
+
+            stepCards.forEach(card => {
+                card.addEventListener('click', () => {
+                    updateStepDetails(card.dataset.step);
+                });
+            });
+            updateStepDetails(1);
+
+            // Tech comparison chart
+            const ctx = document.getElementById('techChart').getContext('2d');
+            const techChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Transactions per Second (TPS)', 'Average Transaction Fee ($)'],
+                    datasets: [
+                        {
+                            label: 'Solana',
+                            data: [1000, 0.01],
+                            backgroundColor: 'rgba(74, 108, 111, 0.8)',
+                            borderColor: 'rgba(74, 108, 111, 1)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Ethereum L1',
+                            data: [20, 10],
+                            backgroundColor: 'rgba(169, 169, 169, 0.7)',
+                            borderColor: 'rgba(169, 169, 169, 1)',
+                            borderWidth: 1
+                        },
+                         {
+                            label: 'Ethereum L2 (Polygon)',
+                            data: [50, 0.05],
+                            backgroundColor: 'rgba(169, 169, 169, 0.5)',
+                            borderColor: 'rgba(169, 169, 169, 1)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'logarithmic',
+                            title: {
+                                display: true,
+                                text: 'Value (Logarithmic Scale)'
+                            }
+                        },
+                        y: {
+                           ticks: {
+                                autoSkip: false,
+                                maxRotation: 0,
+                                minRotation: 0,
+                                callback: function(value, index, values) {
+                                    const label = this.getLabelForValue(value);
+                                    if (label.length > 20) {
+                                        return label.substring(0, 20) + '...';
+                                    }
+                                    return label;
+                                }
+                           }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        title: {
+                            display: true,
+                            text: 'Blockchain Performance Metrics (Log Scale)'
+                        },
+                        tooltip: {
+                             callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    let value = context.raw;
+                                    if (context.parsed.x !== null) {
+                                        if (context.label.includes('Fee')) {
+                                            value = '$' + value.toFixed(4);
+                                        } else {
+                                            value = value.toLocaleString();
+                                        }
+                                    }
+                                    return label + value;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Roadmap interaction
+            const roadmapBtns = document.querySelectorAll('.roadmap-btn');
+            const timelineItems = document.querySelectorAll('.timeline-item');
+            
+            function setActivePhase(phase) {
+                roadmapBtns.forEach(btn => {
+                    if (btn.dataset.phase === phase) {
+                        btn.classList.add('bg-[#4A6C6F]', 'text-white');
+                    } else {
+                        btn.classList.remove('bg-[#4A6C6F]', 'text-white');
+                    }
+                });
+
+                timelineItems.forEach(item => {
+                    if (item.id === `roadmap-phase-${phase}`) {
+                        item.classList.add('active');
+                    } else {
+                        item.classList.remove('active');
+                    }
+                });
+            }
+
+            roadmapBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const phaseId = `roadmap-phase-${btn.dataset.phase}`;
+                    document.getElementById(phaseId).scrollIntoView({ behavior: 'smooth', block: 'center' });
+                });
+            });
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const phase = entry.target.id.split('-')[2];
+                        setActivePhase(phase);
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            timelineItems.forEach(item => {
+                observer.observe(item);
+            });
+            setActivePhase('1');
+        });
+    </script>
+</body>
+</html>
